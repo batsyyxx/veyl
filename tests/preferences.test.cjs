@@ -11,9 +11,11 @@ test("each warning switch inherits the previous preference until explicitly chan
     const original = prefs.warningPreferences({alerts:legacy});
     assert.equal(original.pageWarnings, legacy);
     assert.equal(original.linkWarnings, legacy);
-    const split = prefs.warningPreferences({alerts:legacy, linkWarnings:!legacy});
+    assert.equal(original.hoverHints, legacy);
+    const split = prefs.warningPreferences({alerts:legacy, linkWarnings:!legacy, hoverHints:!legacy});
     assert.equal(split.pageWarnings, legacy);
     assert.equal(split.linkWarnings, !legacy);
+    assert.equal(split.hoverHints, !legacy);
   }
 });
 
@@ -49,12 +51,14 @@ test("trustKey normalizes hostnames and buildSettingsExport/validateSettingsImpo
     theme: "dark",
     pageWarnings: false,
     linkWarnings: true,
+    hoverHints: false,
     "muteWarnings:Shop.Example.": true,
     "trustSite:portal.example": true,
     stats: { highRiskWarnings: 99 }
   }, ["popup_hosts"]);
   assert.equal(exported.app, "Seryn");
   assert.equal(exported.schema, 1);
+  assert.equal(exported.hoverHints, false);
   assert.equal(exported.popup_hosts, true);
   assert.equal(exported.extra_popup, false);
   assert.equal("stats" in exported, false);
@@ -68,8 +72,12 @@ test("trustKey normalizes hostnames and buildSettingsExport/validateSettingsImpo
   });
   assert.equal(validated.error, undefined);
   assert.equal(validated.settings.theme, "dark");
+  assert.equal(validated.settings.hoverHints, false);
   assert.deepEqual([...validated.settings.trustedHosts], ["sso.company.example"]);
   assert.equal("evilKey" in validated.settings, false);
+
+  const badHover = prefs.validateSettingsImport({ ...exported, hoverHints: "yes" });
+  assert.equal("hoverHints" in badHover.settings, false);
 
   assert.ok(prefs.validateSettingsImport([]).error);
   assert.ok(prefs.validateSettingsImport({ app: "Other" }).error);

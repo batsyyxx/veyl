@@ -53,7 +53,7 @@
   let hidden = new Map(), timer, lastBadge, banner, dismissed = false, alerts = false;
   const siteKey = muteKey(location.hostname);
   const trustedKey = trustKey(location.hostname);
-  let guard = false, muted = false, trusted = false, warningDialog;
+  let guard = false, hoverHints = false, muted = false, trusted = false, warningDialog;
   const viewers = new Set();
   let previousSnapshot, theme = "system";
 
@@ -200,6 +200,7 @@
     if (!listed && !mismatch && !embedded && !lookalike && !downloadRisk) return;
     event.preventDefault();
     event.stopImmediatePropagation();
+    hideHoverHint();
     if (warningHost?.isConnected) return;
     approvedClick = undefined;
     warningHost = document.createElement("div");
@@ -246,6 +247,90 @@
     chrome.runtime.sendMessage({ type: "stat", key: "clicksPaused" }).catch(() => {});
   }
   window.addEventListener("click", warnBeforeClick, true);
+
+  // Subtle closed-Shadow-DOM hover tooltip on risky links (zero DOM mutations to page links).
+  let hoverHost, hoverPill, hoverTimer, hoverAnchor;
+  function hideHoverHint() {
+    clearTimeout(hoverTimer);
+    hoverTimer = null;
+    hoverAnchor = null;
+    hoverHost?.remove();
+  }
+  function linkRiskReason(anchor) {
+    const { target } = linkDestination(anchor.href);
+    const targetHost = target.hostname.toLowerCase().replace(/\.$/, "");
+    const listed = confirmedListedHosts.has(targetHost) ||
+      (!confirmedSafeHosts.has(targetHost) && isListedClickHost(targetHost, globalThis.scamHostBloom));
+    if (listed) return "Listed scam domain: " + targetHost;
+    const dl = riskyDownloadInfo(target.href, anchor.getAttribute("download"));
+    if (dl?.kind === "double-extension") return "Disguised file: " + dl.filename;
+    if (dl) return "High-risk download: " + dl.filename;
+    const look = lookalikeBrand(target.hostname);
+    if (look?.kind === "homograph") return "Look-alike characters for " + look.target;
+    if (look) return "Similar to " + look.target;
+    const embedded = embeddedBrandDomain(target.hostname);
+    if (embedded) return "Outside official " + embedded + " domain";
+    const mismatch = misleadingLink(anchor, target);
+    if (mismatch) return "Opens " + mismatch.actual + " (not " + mismatch.shown + ")";
+    return null;
+  }
+  function showHoverHint(anchor, reasonText, rect) {
+    if (!hoverHost) {
+      hoverHost = document.createElement("div");
+      hoverHost.dataset.serynUi = "true";
+      hoverHost.dataset.serynHover = "true";
+      hoverHost.style.cssText = "all:initial;position:fixed;z-index:2147483646;pointer-events:none";
+      const root = hoverHost.attachShadow({ mode: "closed" });
+      const style = new CSSStyleSheet();
+      style.replaceSync(`
+        span {
+          display:inline-flex; align-items:center; gap:7px;
+          max-width:min(320px, calc(100vw - 16px));
+          padding:6px 11px; border-radius:999px;
+          border:1px solid light-dark(rgb(180 35 24 / 28%), rgb(242 107 97 / 38%));
+          background:light-dark(#ffffff,#000000); color:light-dark(#141518,#f3f2ee);
+          font:600 12px/1.3 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+          box-shadow:0 8px 24px rgb(0 0 0 / 26%);
+          overflow-wrap:anywhere;
+        }
+        span::before {
+          content:""; flex:none; width:6px; height:6px; border-radius:50%;
+          background:light-dark(#b42318,#f26b61);
+        }
+      `);
+      root.adoptedStyleSheets = [style];
+      hoverPill = document.createElement("span");
+      hoverPill.setAttribute("role", "tooltip");
+      root.append(hoverPill);
+    }
+    hoverHost.style.colorScheme = theme === "system" ? "light dark" : theme;
+    hoverPill.textContent = "Seryn · " + reasonText;
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - 332));
+    const top = rect.top > 48 ? Math.max(8, rect.top - 38) : Math.min(window.innerHeight - 40, rect.bottom + 8);
+    hoverHost.style.left = left + "px";
+    hoverHost.style.top = top + "px";
+    if (!hoverHost.isConnected && document.documentElement) document.documentElement.append(hoverHost);
+  }
+  window.addEventListener("pointerover", event => {
+    if (!hoverHints || muted || trusted || event.pointerType === "touch") return;
+    const anchor = event.composedPath().find(node => node instanceof HTMLAnchorElement);
+    if (!anchor || !["https:", "http:"].includes(anchor.protocol)) return;
+    if (anchor === hoverAnchor) return;
+    hideHoverHint();
+    hoverAnchor = anchor;
+    hoverTimer = setTimeout(() => {
+      if (hoverAnchor !== anchor || !anchor.isConnected) return;
+      const reasonText = linkRiskReason(anchor);
+      if (reasonText) showHoverHint(anchor, reasonText, anchor.getBoundingClientRect());
+    }, 160);
+  }, true);
+  window.addEventListener("pointerout", event => {
+    if (!hoverAnchor) return;
+    if (!event.relatedTarget || !hoverAnchor.contains(event.relatedTarget)) hideHoverHint();
+  }, true);
+  window.addEventListener("scroll", hideHoverHint, { capture: true, passive: true });
+  window.addEventListener("pagehide", hideHoverHint);
+  window.addEventListener("keydown", e => { if (e.key === "Escape") hideHoverHint(); }, true);
 
   function overlays() {
     const threatRe = /virus|infected|trojan|malware|threat detected|computer (?:is )?locked|windows defender|security alert|suspicious activity/i;
@@ -737,7 +822,7 @@
     return true;
   });
 
-  const preferenceKeys = ["alerts", "pageWarnings", "linkWarnings", "theme", siteKey, trustedKey];
+  const preferenceKeys = ["alerts", "pageWarnings", "linkWarnings", "hoverHints", "theme", siteKey, trustedKey];
   let preferenceRevision = 0;
   async function syncPreferences(reason) {
     const revision = ++preferenceRevision;
@@ -746,10 +831,13 @@
     const prefs = warningPreferences(values);
     alerts = prefs.pageWarnings;
     guard = prefs.linkWarnings;
+    hoverHints = prefs.hoverHints;
     muted = values[siteKey] === true;
     trusted = values[trustedKey] === true;
     theme = values.theme || "system";
     if (warningDialog) warningDialog.style.colorScheme = theme === "system" ? "light dark" : theme;
+    if (hoverHost) hoverHost.style.colorScheme = theme === "system" ? "light dark" : theme;
+    if (muted || trusted || !hoverHints) hideHoverHint();
     if (muted || trusted || !guard) {
       approvedClick = undefined;
       if (warningDialog?.open) warningDialog.close();
@@ -783,7 +871,7 @@
   });
 
   function isOwnNode(node) {
-    return node === banner || node === warningHost ||
+    return node === banner || node === warningHost || node === hoverHost ||
       (node?.nodeType === 1 && node.dataset?.serynUi === "true");
   }
 

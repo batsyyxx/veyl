@@ -95,6 +95,8 @@
       </details>
 
       <div class="secondary-actions">
+        <button id="copy-summary" class="ghost-btn" hidden>Copy risk summary</button>
+        <p id="copy-summary-status" class="inline-status" role="status"></p>
         <button id="report-open" class="ghost-btn" aria-haspopup="dialog" hidden>Review a false-warning report</button>
         <button id="current" class="ghost-btn" hidden>Inspect current website</button>
       </div>
@@ -163,6 +165,13 @@
             <small>Pause before opening a listed or misleading destination.</small>
           </span>
           <input id="link-warnings" type="checkbox" role="switch">
+        </label>
+        <label class="option">
+          <span>
+            <strong>Link hover previews</strong>
+            <small>Show a subtle warning pill when hovering over a risky link.</small>
+          </span>
+          <input id="hover-hints" type="checkbox" role="switch">
         </label>
         <label class="option" id="site-option" hidden>
           <span>

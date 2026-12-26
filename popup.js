@@ -4,6 +4,7 @@ let evidenceSignature;
 let exitDocument;
 let blockHistory;
 let currentReport;
+let currentShareSummary = "";
 const networkControls = { "blocker": "popup_hosts", "extra-blocker": "extra_popup" };
 const pauseRule = tabId => ({
   id: tabId,
@@ -233,6 +234,19 @@ async function refresh(action = "scan", completedScan) {
     "Domain list: " + (result.listUpdated || "unavailable")
   ].join("\n") : "";
   $("report-open").hidden = !currentReport;
+  if (result) {
+    const protoLabel = result.protocol ? " (" + result.protocol.toUpperCase() + ")" : "";
+    const lines = [
+      "Seryn check · " + result.host + protoLabel,
+      "Verdict: " + $("verdict").textContent + " (" + findings.length + (findings.length === 1 ? " finding)" : " findings)")
+    ];
+    for (const f of findings.slice(0, 5)) lines.push("- " + f.area + ": " + f.detail);
+    lines.push("Checked locally with Seryn " + chrome.runtime.getManifest().version);
+    currentShareSummary = lines.join("\n");
+  } else {
+    currentShareSummary = "";
+  }
+  $("copy-summary").hidden = !currentShareSummary;
   $("count").textContent = result ? findings.length + (findings.length === 1 ? " finding" : " findings") : "";
   $("current").hidden = !link;
 
@@ -309,13 +323,14 @@ let preferenceRead = 0;
 async function syncWarningControls() {
   const revision = ++preferenceRead;
   const host = preferenceHost;
-  const keys = ["alerts", "pageWarnings", "linkWarnings"];
+  const keys = ["alerts", "pageWarnings", "linkWarnings", "hoverHints"];
   if (host) keys.push(muteKey(host), trustKey(host));
   const values = await chrome.storage.local.get(keys);
   if (revision !== preferenceRead) return;
   const prefs = warningPreferences(values);
   $("alerts").checked = prefs.pageWarnings;
   $("link-warnings").checked = prefs.linkWarnings;
+  $("hover-hints").checked = prefs.hoverHints;
   $("site-option").hidden = !host;
   $("trust-option").hidden = !host;
   if (host) {
@@ -579,6 +594,19 @@ $("stats-reset").onclick = () => {
 };
 $("alerts").onchange = () => chrome.storage.local.set({ pageWarnings: $("alerts").checked });
 $("link-warnings").onchange = () => chrome.storage.local.set({ linkWarnings: $("link-warnings").checked });
+$("hover-hints").onchange = () => chrome.storage.local.set({ hoverHints: $("hover-hints").checked });
+let copyStatusTimer;
+$("copy-summary").onclick = async () => {
+  if (!currentShareSummary) return;
+  try {
+    await navigator.clipboard.writeText(currentShareSummary);
+    $("copy-summary-status").textContent = "Summary copied to clipboard.";
+  } catch {
+    $("copy-summary-status").textContent = "Could not access clipboard.";
+  }
+  clearTimeout(copyStatusTimer);
+  copyStatusTimer = setTimeout(() => { $("copy-summary-status").textContent = ""; }, 2200);
+};
 $("site-mute").onchange = () => {
   if (!preferenceHost) return;
   const key = muteKey(preferenceHost);
@@ -638,6 +666,7 @@ $("import-file").onchange = async () => {
     if (settings.theme !== undefined) next.theme = settings.theme;
     if (settings.pageWarnings !== undefined) next.pageWarnings = settings.pageWarnings;
     if (settings.linkWarnings !== undefined) next.linkWarnings = settings.linkWarnings;
+    if (settings.hoverHints !== undefined) next.hoverHints = settings.hoverHints;
     for (const h of settings.mutedHosts) next[muteKey(h)] = true;
     for (const h of settings.trustedHosts) next[trustKey(h)] = true;
     await chrome.storage.local.set(next);

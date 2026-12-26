@@ -484,6 +484,8 @@ input[role="switch"]:checked:before {
 
 /* Action buttons */
 .secondary-actions { display: grid; gap: 7px; margin-top: 10px; }
+.inline-status { font-size: 11px; color: var(--safe); text-align: center; }
+.inline-status:empty { display: none; }
 .ghost-btn {
   width: 100%;
   min-height: 36px;

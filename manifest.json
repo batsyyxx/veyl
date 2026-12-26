@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Seryn",
   "short_name": "Seryn",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "minimum_chrome_version": "127",
   "description": "Local phishing & scam checker with explainable verdicts, link-click guard, deceptive overlay removal, and built-in pop-up blocking.",
   "permissions": [

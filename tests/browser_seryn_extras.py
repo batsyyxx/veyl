@@ -246,6 +246,40 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as tmp, sync_playwright() as
         expect(ui.locator("#verdict")).to_have_text("High risk", timeout=5000)
         assert any(f["id"] == "crypto-drainer-lure" for f in ui.evaluate(scan)["findings"])
 
-        print("Passed: all Seryn 2.2 regression checks including payment forms & crypto-drainer lures.")
+        # 17. Copy risk summary button is visible on inspected pages and writes plain-text verdict
+        expect(ui.locator("#copy-summary")).to_be_visible()
+        ui.locator("#copy-summary").click()
+        expect(ui.locator("#copy-summary-status")).not_to_have_text("", timeout=3000)
+        # Verify hover-hints preference toggles and persists across popup reload
+        ui.locator("#settings").click()
+        expect(ui.locator("#hover-hints")).to_be_checked()
+        ui.locator("#hover-hints").uncheck()
+        ui.reload()
+        ui.locator("#settings").click()
+        expect(ui.locator("#hover-hints")).not_to_be_checked()
+
+        # 18. Risky-link hover preview stays silent when disabled, appears after >160 ms when enabled, hides on leave, silent on safe link
+        site.route("https://hover-test.example/**", lambda r: r.fulfill(
+            content_type="text/html",
+            body="<h1>Links</h1><p><a id='risky' href='https://paypa1.com/login'>PayPal</a> <a id='safe' href='https://example.org/'>Safe</a></p>"
+        ))
+        site.goto("https://hover-test.example/")
+        site.bring_to_front()
+        site.locator("#risky").hover()
+        site.wait_for_timeout(320)
+        assert site.locator("[data-seryn-hover='true']").count() == 0, "Hover pill appeared while disabled"
+
+        ui.locator("#hover-hints").check()
+        site.wait_for_timeout(120)
+        site.locator("#safe").hover()
+        site.wait_for_timeout(320)
+        assert site.locator("[data-seryn-hover='true']").count() == 0, "Hover pill appeared on safe link"
+
+        site.locator("#risky").hover()
+        site.wait_for_selector("[data-seryn-hover='true']", state="attached", timeout=1500)
+        site.mouse.move(0, 0)
+        site.wait_for_function("document.querySelector('[data-seryn-hover=\"true\"]') === null", timeout=1500)
+
+        print("Passed: all Seryn 2.3 regression checks including hover previews & copyable risk summary.")
     finally:
         ctx.close()

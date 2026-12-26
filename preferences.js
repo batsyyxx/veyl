@@ -3,7 +3,8 @@ function warningPreferences(values) {
   const fallback = values.alerts ?? true;
   return {
     pageWarnings: values.pageWarnings ?? fallback,
-    linkWarnings: values.linkWarnings ?? fallback
+    linkWarnings: values.linkWarnings ?? fallback,
+    hoverHints: values.hoverHints ?? fallback
   };
 }
 
@@ -55,6 +56,7 @@ function buildSettingsExport(storageValues, enabledRulesets = []) {
     theme,
     pageWarnings: prefs.pageWarnings,
     linkWarnings: prefs.linkWarnings,
+    hoverHints: prefs.hoverHints,
     popup_hosts: typeof storageValues?.popup_hosts === "boolean"
       ? storageValues.popup_hosts
       : enabledRulesets.includes("popup_hosts"),
@@ -89,6 +91,7 @@ function validateSettingsImport(raw) {
   if (["system", "light", "dark"].includes(raw.theme)) out.theme = raw.theme;
   if (typeof raw.pageWarnings === "boolean") out.pageWarnings = raw.pageWarnings;
   if (typeof raw.linkWarnings === "boolean") out.linkWarnings = raw.linkWarnings;
+  if (typeof raw.hoverHints === "boolean") out.hoverHints = raw.hoverHints;
   if (typeof raw.popup_hosts === "boolean") out.popup_hosts = raw.popup_hosts;
   if (typeof raw.extra_popup === "boolean") out.extra_popup = raw.extra_popup;
   out.mutedHosts = cleanHosts(raw.mutedHosts);

@@ -1,4 +1,4 @@
-# Seryn 2.2.0 — Multi-Browser Store Submission Pack
+# Seryn 2.3.0 — Multi-Browser Store Submission Pack
 
 **Recommended Store Listing Title:** `Seryn — Local Phishing & Link Guard` *(keeps toolbar icon crisp as `Seryn` while maximizing search discovery)*
 
@@ -6,9 +6,9 @@
 
 | Store | Fee | Package |
 | --- | --- | --- |
-| **Chrome Web Store** | \$5 one-time | `store/Seryn-2.2.0.zip` |
-| **Microsoft Edge Add-ons** | **\$0 free** | `store/Seryn-2.2.0.zip` (same MV3 package) |
-| **Firefox Add-ons (AMO)** | **\$0 free** | `store/Seryn-2.2.0-firefox.zip` (`background.scripts` + `gecko` settings) |
+| **Chrome Web Store** | \$5 one-time | `store/Seryn-2.3.0.zip` |
+| **Microsoft Edge Add-ons** | **\$0 free** | `store/Seryn-2.3.0.zip` (same MV3 package) |
+| **Firefox Add-ons (AMO)** | **\$0 free** | `store/Seryn-2.3.0-firefox.zip` (`background.scripts` + `gecko` settings) |
 
 Build both locally with:
 ```bash
@@ -30,6 +30,7 @@ Seryn helps you decide whether to trust an unfamiliar website before entering pa
 - **Look-alike & homograph detection** — Decodes Punycode (`xn--`) locally and catches international homographs, ASCII confusables (`paypa1.com`, `rnicrosoft.com`), typosquats, and hyphenated brand-lure domains.
 - **Brand-mismatch & IP-target checks** — Flags sign-in pages hotlinking exclusive brand favicons/preview art, spoofing brand copyright footers, or submitting credentials to raw public IP addresses.
 - **Embedded iframe login inspection** — Lightweight `all_frames` scanner flags phishing/insecure credential iframes while staying silent on ordinary embeds and official SSO hosts.
+- **Link hover previews & copyable summary** — Subtle closed-Shadow-DOM warning pill on risky links (toggleable in Settings) and one-click **Copy risk summary** button for sharing a site verdict.
 - **Compact Bloom click guard** — Pauses clicks on listed scam domains, embedded brand look-alikes, typosquats, or misleading link text with a 25 KB Bloom filter (87.7% smaller per tab) backed by exact worker confirmation.
 - **Redirect unwrapping** — Locally inspects destinations inside Google (including regional domains), DuckDuckGo, YouTube, Meta (`l.facebook.com`, `l.instagram.com`), and Outlook SafeLinks wrappers.
 - **Pop-up network blocking** — Ships HaGeZi’s Pop-Up Ads list (71,429 domains) plus an optional AdGuard extra list (116 additional third-party destinations) with independent switches and per-tab pause.
@@ -76,4 +77,4 @@ Seryn helps you decide whether to trust an unfamiliar website before entering pa
 - [x] Dedicated anonymous GitHub Issues support URL (`https://github.com/batsyyxx/seryn/issues`).
 - [ ] Declare **Non-Trader** (free, open-source, no monetization) on each store dashboard.
 - [ ] Use a separate non-personal publisher contact email if you want to keep your personal Gmail off store listings.
-- [ ] Upload `store/Seryn-2.2.0.zip` (Chrome / Edge) or `store/Seryn-2.2.0-firefox.zip` (Firefox) and the assets above.
+- [ ] Upload `store/Seryn-2.3.0.zip` (Chrome / Edge) or `store/Seryn-2.3.0-firefox.zip` (Firefox) and the assets above.
