@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="seryn-logo-title">
+  <title id="seryn-logo-title">Seryn</title>
+  <defs>
+    <linearGradient id="seryn-bg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#17191d"/>
+      <stop offset="1" stop-color="#090a0c"/>
+    </linearGradient>
+    <linearGradient id="seryn-top" x1="26" y1="24" x2="100" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#faeaaf"/>
+      <stop offset="0.55" stop-color="#ecc665"/>
+      <stop offset="1" stop-color="#c9993c"/>
+    </linearGradient>
+    <linearGradient id="seryn-bot" x1="28" y1="62" x2="102" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e5be5e"/>
+      <stop offset="0.5" stop-color="#c59437"/>
+      <stop offset="1" stop-color="#966c21"/>
+    </linearGradient>
+  </defs>
+  <!-- Crisp rounded obsidian seal with hairline brass rim -->
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#seryn-bg)"/>
+  <rect x="3.5" y="3.5" width="121" height="121" rx="28.5" fill="none" stroke="#e5be5e" stroke-opacity="0.24" stroke-width="2"/>
+  <!-- Upper half of S: clean beveled shield-chevron ribbon -->
+  <path d="M98 26H46L26 46V60H44V52L52 44H86L98 26Z" fill="url(#seryn-top)"/>
+  <path d="M26 60H82L72 72H38L26 60Z" fill="url(#seryn-top)"/>
+  <!-- Lower half of S: mirrored ribbon with crisp optical separation -->
+  <path d="M30 102H82L102 82V68H84V76L76 84H42L30 102Z" fill="url(#seryn-bot)"/>
+  <path d="M102 68H46L56 56H90L102 68Z" fill="url(#seryn-bot)"/>
+</svg>

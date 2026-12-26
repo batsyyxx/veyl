@@ -1,0 +1,83 @@
+{
+  "manifest_version": 3,
+  "name": "Seryn",
+  "short_name": "Seryn",
+  "version": "2.0.0",
+  "minimum_chrome_version": "127",
+  "description": "Local phishing & scam checker with explainable verdicts, link-click guard, deceptive overlay removal, and built-in pop-up blocking.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "contextMenus",
+    "declarativeNetRequest",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "vendor/tldts/index.umd.min.js",
+        "heuristics.js",
+        "link-check.js",
+        "preferences.js",
+        "data/click-index.js",
+        "content.js"
+      ]
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "all_frames": true,
+      "js": [
+        "frame-scan.js"
+      ]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Seryn",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+V"
+      },
+      "description": "Open Seryn to inspect the current website"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "popup_hosts",
+        "enabled": true,
+        "path": "data/popup-rules.json"
+      },
+      {
+        "id": "extra_popup",
+        "enabled": false,
+        "path": "data/extra-popup-rules.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+_metadata/
+store/*.zip
+.venv-eval/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+HANDOVER.md

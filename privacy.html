@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Seryn Privacy Policy</title>
+  <link rel="stylesheet" href="appearance.css">
+  <style>
+    body {
+      max-width: 46rem;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .doc-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+    .doc-header img { width: 42px; height: 42px; border-radius: 10px; }
+    .doc-header h1 { margin: 0; font-size: 26px; letter-spacing: -0.025em; line-height: 1.2; }
+    .doc-header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .summary-card strong { display: block; font-size: 13px; margin-bottom: 4px; color: var(--accent); }
+    .summary-card span { display: block; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    h2 { margin: 28px 0 8px; font-size: 17px; letter-spacing: -0.015em; }
+    p { margin: 0 0 12px; color: var(--ink); }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="doc-header">
+    <img src="icons/icon128.png" width="42" height="42" alt="Seryn">
+    <div>
+      <h1>Seryn Privacy Policy</h1>
+      <p>Invisible protection, Visible freedom · Effective December 25, 2026</p>
+    </div>
+  </header>
+
+  <section class="summary-grid" aria-label="Privacy highlights">
+    <div class="summary-card">
+      <strong>Local-only scanning</strong>
+      <span>Every address, link, and form check runs on your device. No browsing history leaves your browser.</span>
+    </div>
+    <div class="summary-card">
+      <strong>No account or tracking</strong>
+      <span>Seryn collects zero analytics, telemetry, identifiers, or advertising profiles.</span>
+    </div>
+    <div class="summary-card">
+      <strong>No secret input reads</strong>
+      <span>Seryn checks form structure and labels—never the values you type into password or OTP fields.</span>
+    </div>
+  </section>
+
+  <main>
+    <h2>What the extension checks</h2>
+    <p>Seryn inspects the current page address, outgoing link destinations and labels, page titles, selected visible text (including footer notices), icon/preview metadata URLs, form attributes, and embedded frames containing visible password or one-time-code inputs to identify potential scam and phishing signals. It examines field types and submission settings without reading the values of password or verification-code inputs. Chrome applies packaged network blocking rules locally and may expose match counts to the toolbar.</p>
+
+    <h2>Where the data goes</h2>
+    <p>Checks run in your browser. Seryn does not transmit browsing activity, form data, scan results, or settings to the developer, analytics services, or external reputation providers. Domain reputation snapshots ship directly inside the extension. The developer does not sell or share user data. Normal website requests and Chrome Web Store installation and update services operate separately from extension scanning.</p>
+
+    <h2>What is stored</h2>
+    <p>Appearance, warning preferences, muted and trusted hostnames, and aggregate local counters (total high-risk alerts, paused clicks, hidden overlays, and start date—no URLs or hostnames) are saved in local extension storage. Chrome also stores whether each static network ruleset is enabled. A temporary Chrome session rule records which tab has paused blocking. Per-page activity counters and scan observations stay in document memory. A right-click inspection temporarily saves hostname and finding metadata with the tab ID and timestamp in browser session storage; the toolbox reads and clears it on open, or Chrome removes it when the tab or browser session ends.</p>
+
+    <h2>Your controls</h2>
+    <p>Use the toolbar settings (or press Alt+Shift+V) to toggle warnings, manage trusted or muted hostnames, pause blocking per tab, export or import your settings as JSON (excluding stats and browsing data), or turn network blocking off. Muting warnings leaves scanning active. Use Chrome’s extension site-access settings to restrict access, or disable/uninstall the extension to remove its stored state. Copying a false-warning or broken-site report places only the previewed text onto your clipboard—never URLs, hostnames, or page copy—and you choose whether to share it.</p>
+
+    <p class="muted">Updated for Seryn 2.0.0 · <a href="https://github.com/batsyyxx/seryn" target="_blank" rel="noopener">Source on GitHub</a></p>
+  </main>
+  <script src="appearance.js"></script>
+</body>
+</html>

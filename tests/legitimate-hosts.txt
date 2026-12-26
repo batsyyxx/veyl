@@ -1,0 +1,7 @@
+# Public sign-in and checkout hosts used as list regression controls.
+github.com
+accounts.google.com
+login.microsoftonline.com
+checkout.stripe.dev
+psfmember.org
+www.saucedemo.com

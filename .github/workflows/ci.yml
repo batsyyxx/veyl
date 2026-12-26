@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: node --test tests/*.test.cjs
+
+      - name: Verify compiled protection data
+        run: python scripts/compile_protection.py --check
+
+      - name: Verify JS syntax
+        run: |
+          for f in background.js content.js frame-scan.js heuristics.js link-check.js preferences.js appearance.js popup.js data/click-index.js; do
+            node --check "$f"
+          done
+
+      - name: Verify Chrome/Edge and Firefox package builds and legitimate-host controls
+        run: python scripts/build_store.py --firefox

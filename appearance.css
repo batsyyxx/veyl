@@ -1,0 +1,33 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #000000);
+  --surface: light-dark(#f6f6f3, #0e1013);
+  --surface-2: light-dark(#ecece6, #171a20);
+  --ink: light-dark(#141518, #f3f2ee);
+  --muted: light-dark(#585c63, #9ea2ab);
+  --line: light-dark(#e2e1da, #23262e);
+  --line-strong: light-dark(#cbc9bf, #343844);
+  --accent: light-dark(#8a6116, #ecc768);
+  --accent-fill: light-dark(#ecc768, #ecc768);
+  --accent-ink: #1e1604;
+  --accent-soft: light-dark(#fcf5e2, #1b170e);
+  --accent-line: light-dark(#e0c784, #4c3d1e);
+  --safe: light-dark(#0e7a4d, #4ade9d);
+  --safe-soft: light-dark(#eef8f3, #0a1f16);
+  --safe-line: light-dark(#b3dfc9, #1b4d36);
+  --caution: light-dark(#9a4b00, #f5a64e);
+  --caution-soft: light-dark(#fff5e9, #21170b);
+  --caution-line: light-dark(#ecc290, #543b1c);
+  --danger: light-dark(#b42318, #f2746b);
+  --danger-soft: light-dark(#fef2f0, #241110);
+  --danger-line: light-dark(#f0bbb6, #5c2724);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  font: 13.5px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  accent-color: var(--accent);
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }

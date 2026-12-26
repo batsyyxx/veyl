@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Seryn</title>
+  <link rel="stylesheet" href="appearance.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img class="mark" src="icons/icon48.png" width="30" height="30" alt="">
+      <div class="brand-copy">
+        <span class="wordmark">Seryn</span>
+        <small>Invisible protection, Visible freedom</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="shield-pill" class="pill" data-state="on">Active</span>
+      <button id="settings" class="icon" aria-label="Open settings" aria-controls="preferences" aria-expanded="false" title="Settings">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 7h10m4 0h2M4 17h3m4 0h9"/>
+          <circle cx="16" cy="7" r="2.2"/>
+          <circle cx="9" cy="17" r="2.2"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview">
+      <div class="target-bar">
+        <div class="target-meta">
+          <span class="eyebrow" id="scope">CURRENT WEBSITE</span>
+          <span id="protocol-chip" class="protocol" hidden></span>
+        </div>
+        <h1 id="host">Inspecting…</h1>
+      </div>
+
+      <div class="hero" id="hero" data-level="unknown">
+        <div class="hero-main">
+          <div class="radar" aria-hidden="true">
+            <span class="ring"></span>
+            <svg id="verdict-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 8v4l2.5 2"/>
+            </svg>
+          </div>
+          <div class="hero-copy">
+            <div class="eyebrow">RISK ASSESSMENT</div>
+            <h2 id="verdict">Checking page</h2>
+            <p id="advice" role="status"></p>
+          </div>
+        </div>
+        <button id="leave-page" class="danger-btn" hidden>Leave this page</button>
+      </div>
+
+      <p id="blocking-state" role="status"></p>
+
+      <div id="telemetry" class="telemetry" hidden>
+        <div class="stat">
+          <strong id="stat-links">0</strong>
+          <span>Links</span>
+        </div>
+        <div class="stat">
+          <strong id="stat-forms">0</strong>
+          <span>Forms</span>
+        </div>
+        <div class="stat">
+          <strong id="stat-blocked">—</strong>
+          <span>Blocked</span>
+        </div>
+      </div>
+
+      <p id="summary" class="sr-note" aria-live="polite"></p>
+
+      <div class="section">
+        <h3>Scan evidence</h3>
+        <span id="count" class="count-pill"></span>
+      </div>
+      <div id="checks" class="card-group"></div>
+
+      <details id="activity" class="drawer" hidden>
+        <summary>
+          <span class="drawer-title">Page activity</span>
+          <small id="activity-count" class="drawer-meta"></small>
+        </summary>
+        <dl>
+          <dt>Last automatic check</dt><dd id="activity-last"></dd>
+          <dt>Toolbar checks</dt><dd id="activity-toolbar"></dd>
+          <dt>Hostnames compared</dt><dd id="activity-hosts"></dd>
+          <dt>Suspicious clicks paused</dt><dd id="activity-paused"></dd>
+        </dl>
+      </details>
+
+      <div class="secondary-actions">
+        <button id="report-open" class="ghost-btn" aria-haspopup="dialog" hidden>Review a false-warning report</button>
+        <button id="current" class="ghost-btn" hidden>Inspect current website</button>
+      </div>
+    </section>
+
+    <section id="preferences" hidden>
+      <div class="target-bar">
+        <span class="eyebrow">PREFERENCES</span>
+        <h1>Settings</h1>
+      </div>
+
+      <div class="group-label">Appearance</div>
+      <div class="card-group">
+        <label class="appearance" for="theme">
+          <span>
+            <strong>Theme</strong>
+            <small>Match browser or force contrast mode</small>
+          </span>
+          <select id="theme">
+            <option value="system">Follow browser</option>
+            <option value="light">Light</option>
+            <option value="dark">AMOLED dark</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="group-label">Network protection</div>
+      <div class="card-group">
+        <label class="option">
+          <span>
+            <strong>Pop-up network blocker</strong>
+            <small>Block third-party scripts, frames and navigations on known pop-up ad domains.</small>
+          </span>
+          <input id="blocker" type="checkbox" role="switch">
+        </label>
+        <label class="option">
+          <span>
+            <strong>Extra pop-up protection</strong>
+            <small>Block third-party navigations to additional domains from AdGuard’s pop-up list.</small>
+          </span>
+          <input id="extra-blocker" type="checkbox" role="switch">
+        </label>
+        <label class="option">
+          <span>
+            <strong>Pause network blocking in this tab</strong>
+            <small>Allow requests until you resume blocking or close this tab. Page and link checks stay active.</small>
+          </span>
+          <input id="tab-pause" type="checkbox" role="switch">
+        </label>
+      </div>
+      <p id="network-status" role="status"></p>
+      <button id="broken-open" class="ghost-btn full-btn" aria-haspopup="dialog">Review a broken-site report</button>
+
+      <div class="group-label">Warnings &amp; guards</div>
+      <div class="card-group">
+        <label class="option">
+          <span>
+            <strong>High-risk page warnings</strong>
+            <small>Show an on-page warning and toolbar badge.</small>
+          </span>
+          <input id="alerts" type="checkbox" role="switch">
+        </label>
+        <label class="option">
+          <span>
+            <strong>Suspicious link warnings</strong>
+            <small>Pause before opening a listed or misleading destination.</small>
+          </span>
+          <input id="link-warnings" type="checkbox" role="switch">
+        </label>
+        <label class="option" id="site-option" hidden>
+          <span>
+            <strong>Mute warnings on this host</strong>
+            <small id="site-name"></small>
+          </span>
+          <input id="site-mute" type="checkbox" role="switch">
+        </label>
+        <label class="option" id="trust-option" hidden>
+          <span>
+            <strong>Trust this host</strong>
+            <small id="trust-name"></small>
+          </span>
+          <input id="site-trust" type="checkbox" role="switch">
+        </label>
+      </div>
+
+      <div class="group-label">Protection summary</div>
+      <div class="card-group stats-card">
+        <div class="stats-grid">
+          <div class="stat">
+            <strong id="stats-warnings">0</strong>
+            <span>High-risk</span>
+          </div>
+          <div class="stat">
+            <strong id="stats-clicks">0</strong>
+            <span>Clicks paused</span>
+          </div>
+          <div class="stat">
+            <strong id="stats-overlays">0</strong>
+            <span>Overlays</span>
+          </div>
+        </div>
+        <div class="stats-footer">
+          <small id="stats-since">Local totals only · no URLs saved</small>
+          <button id="stats-reset" type="button" class="mini-btn">Reset</button>
+        </div>
+      </div>
+
+      <details id="trusted-list" class="drawer">
+        <summary>
+          <span class="drawer-title">Trusted websites</span>
+          <small id="trust-total" class="drawer-meta"></small>
+        </summary>
+        <div id="trust-entries"></div>
+      </details>
+
+      <details id="muted-list" class="drawer">
+        <summary>
+          <span class="drawer-title">Muted websites</span>
+          <small id="mute-total" class="drawer-meta"></small>
+        </summary>
+        <div id="mute-entries"></div>
+      </details>
+
+      <div class="group-label">Backup &amp; shortcut</div>
+      <div class="card-group backup-card">
+        <div class="backup-actions">
+          <button id="export-settings" type="button" class="mini-btn">Export JSON</button>
+          <button id="import-settings" type="button" class="mini-btn">Import JSON</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+        </div>
+        <small id="backup-status" role="status">Shortcut: Alt+Shift+V (customizable in Chrome)</small>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="scan-stamp">
+      <button id="scan-details" type="button" aria-haspopup="dialog" aria-controls="scan-sheet">
+        <span id="scan-label">Checking tab…</span>
+        <span class="info-mark" aria-hidden="true">i</span>
+      </button>
+      <time id="scan-time" hidden></time>
+    </div>
+    <button class="action" id="rescan" disabled>Scan again</button>
+    <button class="action" id="done" hidden>Done</button>
+  </footer>
+
+  <dialog id="scan-sheet" aria-labelledby="sheet-title">
+    <h2 id="sheet-title">Scan details</h2>
+    <p id="scan-coverage">Waiting for the current tab.</p>
+    <dl>
+      <dt>Domain reputation</dt><dd id="scan-list">Pending</dd>
+      <dt>Network blocking</dt><dd id="network-detail"></dd>
+      <dt>Privacy</dt><dd>Your browser runs all checks locally. Seryn keeps inspected addresses and page text on this device. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></dd>
+    </dl>
+    <div class="sheet-actions">
+      <small id="build"></small>
+      <button id="sheet-close" autofocus>Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="report-sheet" aria-labelledby="report-title">
+    <h2 id="report-title">False-warning report</h2>
+    <p>Review the details before copying. You choose where to share them.</p>
+    <label id="pause-feedback" hidden>
+      Did pausing and retrying help?
+      <select id="pause-result">
+        <option>Not tested</option>
+        <option>Yes</option>
+        <option>No</option>
+        <option>Unsure</option>
+      </select>
+    </label>
+    <label for="report-text">Report preview</label>
+    <textarea id="report-text" readonly rows="7" spellcheck="false"></textarea>
+    <p id="report-status" role="status"></p>
+    <div class="sheet-actions">
+      <button id="report-copy" class="action-inline">Copy report</button>
+      <button id="report-close" autofocus>Close</button>
+    </div>
+  </dialog>
+
+  <script src="heuristics.js"></script>
+  <script src="preferences.js"></script>
+  <script src="appearance.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+name: Update blocklists
+
+on:
+  schedule:
+    # Weekly on Mondays at 04:00 UTC
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Resolve latest upstream commits
+        id: revs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, re, urllib.request
+          from pathlib import Path
+
+          def latest_sha(repo, branch):
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}/commits/{branch}",
+                  headers={"Accept": "application/vnd.github+json", "User-Agent": "seryn-list-updater"},
+              )
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  return json.load(r)["sha"]
+
+          notice = Path("data/NOTICE.md").read_text(encoding="utf-8")
+          cur_h = re.search(r"HaGeZi DNS Blocklists, revision ([0-9a-f]{40})", notice)[1]
+          cur_a = re.search(r"AdGuardSDNSFilter/blob/([0-9a-f]{40})/", notice)[1]
+          new_h = latest_sha("hagezi/dns-blocklists", "main")
+          new_a = latest_sha("AdguardTeam/AdGuardSDNSFilter", "master")
+          print(f"hagezi_cur={cur_h}")
+          print(f"hagezi_new={new_h}")
+          print(f"adguard_cur={cur_a}")
+          print(f"adguard_new={new_a}")
+          print(f"changed={'true' if (cur_h != new_h or cur_a != new_a) else 'false'}")
+          EOF
+
+      - name: Stage, review, and compile updated snapshots
+        if: steps.revs.outputs.changed == 'true'
+        env:
+          HAGEZI_CUR: ${{ steps.revs.outputs.hagezi_cur }}
+          HAGEZI_NEW: ${{ steps.revs.outputs.hagezi_new }}
+          ADGUARD_CUR: ${{ steps.revs.outputs.adguard_cur }}
+          ADGUARD_NEW: ${{ steps.revs.outputs.adguard_new }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/seryn-stage
+          if [ "$HAGEZI_CUR" != "$HAGEZI_NEW" ]; then
+            python scripts/stage_blocklists.py "$HAGEZI_NEW" /tmp/seryn-stage/hagezi
+            cp /tmp/seryn-stage/hagezi/fake-onlydomains.txt data/fake-onlydomains.txt
+            cp /tmp/seryn-stage/hagezi/popupads-onlydomains.txt data/popupads-onlydomains.txt
+            cp /tmp/seryn-stage/hagezi/LICENSE data/LICENSE
+            python - <<'EOF'
+          import os, re
+          from pathlib import Path
+          rev = os.environ["HAGEZI_NEW"]
+          p = Path("data/NOTICE.md")
+          t = p.read_text(encoding="utf-8")
+          t = re.sub(r"HaGeZi DNS Blocklists, revision [0-9a-f]{40}",
+                     f"HaGeZi DNS Blocklists, revision {rev}", t)
+          t = re.sub(r"hagezi/dns-blocklists/tree/[0-9a-f]{40}",
+                     f"hagezi/dns-blocklists/tree/{rev}", t)
+          p.write_text(t, encoding="utf-8", newline="\n")
+          EOF
+          fi
+
+          if [ "$ADGUARD_CUR" != "$ADGUARD_NEW" ]; then
+            python scripts/stage_adguard.py "$ADGUARD_NEW" /tmp/seryn-stage/adguard
+            cp /tmp/seryn-stage/adguard/adguard-popup.txt data/adguard-popup.txt
+            cp /tmp/seryn-stage/adguard/ADGUARD-LICENSE data/ADGUARD-LICENSE
+            python - <<'EOF'
+          import os, re
+          from pathlib import Path
+          rev = os.environ["ADGUARD_NEW"]
+          p = Path("data/NOTICE.md")
+          t = p.read_text(encoding="utf-8")
+          t = re.sub(r"AdGuardSDNSFilter/blob/[0-9a-f]{40}/",
+                     f"AdGuardSDNSFilter/blob/{rev}/", t)
+          p.write_text(t, encoding="utf-8", newline="\n")
+          EOF
+          fi
+
+          python scripts/review_lists.py --base HEAD --candidate data --output /tmp/seryn-stage/review.json
+          python scripts/compile_protection.py
+          node --test tests/*.test.cjs
+          python scripts/build_store.py
+
+      - name: Open review pull request
+        if: steps.revs.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet data/; then
+            echo "No effective data changes."
+            exit 0
+          fi
+          DATE="$(date -u +%Y-%m-%d)"
+          BRANCH="chore/blocklist-update-${DATE}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add data/
+          git commit -m "chore(data): update HaGeZi and AdGuard blocklists (${DATE})"
+          git push --force-with-lease origin "$BRANCH"
+
+          SUMMARY="$(python - <<'EOF'
+          import json
+          r = json.load(open("/tmp/seryn-stage/review.json", encoding="utf-8"))
+          lines = ["Automated weekly blocklist snapshot refresh (legitimate-host checks and unit tests passed).", "",
+                   "| List | Total | Added | Removed | Source |",
+                   "| --- | ---: | ---: | ---: | --- |"]
+          for name, info in r.items():
+              lines.append(f"| `{name}` | {info['count']} | +{len(info['added'])} | -{len(info['removed'])} | [commit]({info['source']}) |")
+          print("\n".join(lines))
+          EOF
+          )"
+
+          if gh pr view "$BRANCH" >/dev/null 2>&1; then
+            gh pr edit "$BRANCH" --body "$SUMMARY"
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(data): weekly blocklist update (${DATE})" \
+              --body "$SUMMARY"
+          fi
