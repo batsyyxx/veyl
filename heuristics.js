@@ -590,3 +590,38 @@ globalThis.requestsRecoverySecret = function (text) {
     }
   };
 })();
+
+// Parse <meta http-equiv="refresh"> and flag suspicious external/look-alike/download redirects.
+globalThis.inspectMetaRefresh = function (content, pageUrl) {
+  if (!content || typeof content !== "string" || !pageUrl) return null;
+  const match = /url\s*=\s*(?:"([^"]+)"|'([^']+)'|([^;\s]+))/i.exec(content);
+  const rawTarget = (match?.[1] || match?.[2] || match?.[3] || "").trim();
+  if (!rawTarget) return null;
+  let current, target;
+  try {
+    current = new URL(pageUrl);
+    target = linkDestination(new URL(rawTarget, current.href).href).target;
+  } catch {
+    return null;
+  }
+  if (!["http:", "https:"].includes(target.protocol)) return null;
+  const curHost = current.hostname.toLowerCase().replace(/\.$/, "");
+  const tgtHost = target.hostname.toLowerCase().replace(/\.$/, "");
+  if (tgtHost === curHost) return null;
+  const lookalike = lookalikeBrand(tgtHost);
+  if (lookalike) {
+    return { level: 2, targetHost: tgtHost, reason: "resembles " + lookalike.target };
+  }
+  const embedded = embeddedBrandDomain(tgtHost);
+  if (embedded) {
+    return { level: 2, targetHost: tgtHost, reason: "contains " + embedded + " outside that domain" };
+  }
+  const dl = riskyDownloadInfo(target.href);
+  if (dl) {
+    return { level: 2, targetHost: tgtHost, reason: "points to a risky file (“" + dl.filename + "”)" };
+  }
+  if (shortenerHosts.has(tgtHost)) {
+    return { level: 1, targetHost: tgtHost, reason: "bounces through shortened link " + tgtHost };
+  }
+  return null;
+};

@@ -192,6 +192,29 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as tmp, sync_playwright() as
         ui.goto(worker.url.replace("background.js", "popup.html"))
         expect(ui.locator("#verdict")).to_have_text("No warning signs", timeout=5000)
 
-        print("Passed: all Seryn 1.7 regression checks including double-extension download guard & urgency check.")
+        # 13. Body-first link sampling catches a risky link buried after 200 nav links
+        nav_links = "".join(f"<a href='/nav{i}'>Nav {i}</a>" for i in range(200))
+        site.route("https://big-nav.example/**", lambda r: r.fulfill(
+            content_type="text/html",
+            body=f"<header>{nav_links}</header><main><a href='https://paypa1.com/login'>Claim</a></main>"
+        ))
+        site.goto("https://big-nav.example/")
+        site.bring_to_front()
+        ui.goto(worker.url.replace("background.js", "popup.html"))
+        expect(ui.locator("#verdict")).to_have_text("Use caution", timeout=5000)
+        assert any(f["id"] == "linked-lookalike-host" for f in ui.evaluate(scan)["findings"])
+
+        # 14. Meta-refresh redirect to a look-alike domain is flagged High risk
+        site.route("https://bounce.example/**", lambda r: r.fulfill(
+            content_type="text/html",
+            body="<html><head><meta http-equiv='refresh' content='60; url=https://paypa1.com/login'></head><body>Redirecting…</body></html>"
+        ))
+        site.goto("https://bounce.example/")
+        site.bring_to_front()
+        ui.goto(worker.url.replace("background.js", "popup.html"))
+        expect(ui.locator("#verdict")).to_have_text("High risk", timeout=5000)
+        assert any(f["id"] == "meta-refresh-risk" for f in ui.evaluate(scan)["findings"])
+
+        print("Passed: all Seryn 2.1 regression checks including body-first link sampling & meta-refresh guard.")
     finally:
         ctx.close()

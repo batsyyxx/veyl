@@ -55,7 +55,7 @@ function renderScanDetails(result, pageNote) {
   $("scan-label").textContent = label;
   $("scan-details").setAttribute("aria-label", label + ". Open scan details");
   $("scan-coverage").textContent = result?.page
-    ? "Checked the top-level page, embedded credential frames, forms, and up to 128 outgoing links."
+    ? "Checked the top-level page, embedded credential frames, forms, meta redirects, and up to 512 links (body content first, up to 64 unique hosts)."
     : pageNote;
   const time = $("scan-time");
   time.hidden = !result;

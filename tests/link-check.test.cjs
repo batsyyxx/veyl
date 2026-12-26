@@ -230,3 +230,12 @@ test("detects double-extension malware lures and high-risk script/shortcut downl
   assert.equal(scanner.inspectAddress("https://files.example/invoice.pdf.exe").level, 2);
   assert.equal(scanner.inspectAddress("https://example.org/", { urgencyLure: true }).level, 2);
 });
+
+test("inspectMetaRefresh flags risky external redirects and ignores same-site refreshes", () => {
+  assert.equal(scanner.inspectMetaRefresh("5; url=/status", "https://app.example/home"), null);
+  assert.equal(scanner.inspectMetaRefresh("0; url=https://app.example/next", "https://app.example/home"), null);
+  assert.equal(scanner.inspectMetaRefresh("0; url='https://paypa1.com/login'", "https://app.example/").level, 2);
+  assert.equal(scanner.inspectMetaRefresh("0; url=https://dl.example/doc.pdf.exe", "https://app.example/").level, 2);
+  assert.equal(scanner.inspectMetaRefresh("2; url=https://bit.ly/abc123", "https://app.example/").level, 1);
+  assert.equal(scanner.inspectMetaRefresh("0; url=https://normal-partner.example/", "https://app.example/"), null);
+});

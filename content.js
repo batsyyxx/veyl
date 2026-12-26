@@ -454,9 +454,25 @@
     let brandLink;
     let lookalikeLink;
     let riskyDownload;
-    const maxLinks = Math.min(128, document.links.length);
-    for (let i = 0; i < maxLinks; i++) {
+    const seenAnchors = new Set();
+    const candidates = [];
+    // Prioritize body/article links first so nav/header menus don't starve link inspection.
+    for (const anchor of document.querySelectorAll("main a[href], article a[href], [role='main'] a[href]")) {
+      if (candidates.length >= 256) break;
+      if (!seenAnchors.has(anchor)) {
+        seenAnchors.add(anchor);
+        candidates.push(anchor);
+      }
+    }
+    const maxTotal = Math.min(512, document.links.length + candidates.length);
+    for (let i = 0; i < document.links.length && candidates.length < maxTotal; i++) {
       const anchor = document.links[i];
+      if (!seenAnchors.has(anchor)) {
+        seenAnchors.add(anchor);
+        candidates.push(anchor);
+      }
+    }
+    for (const anchor of candidates) {
       if (anchor.protocol !== "https:" && anchor.protocol !== "http:") continue;
       const href = anchor.href;
       let target = destinationsByHref.get(href);
@@ -479,6 +495,19 @@
         riskyDownload = riskyDownloadInfo(target.href, anchor.getAttribute("download"));
       }
       linksChecked++;
+    }
+    const refreshMeta = document.querySelector('meta[http-equiv="refresh" i][content]');
+    if (refreshMeta) {
+      const metaRisk = inspectMetaRefresh(refreshMeta.getAttribute("content"), location.href);
+      if (metaRisk) {
+        result.findings.push({
+          id: "meta-refresh-risk",
+          area: "Page",
+          level: metaRisk.level,
+          detail: "This page automatically redirects to " + metaRisk.targetHost + ", which " + metaRisk.reason + "."
+        });
+        result.level = Math.max(metaRisk.level, result.level);
+      }
     }
     if (riskyDownload) {
       result.findings.push({
