@@ -412,8 +412,46 @@
       Boolean(brandCopyright) || Boolean(ipFormTarget) || Boolean(embeddedBrandDomain(host)) || Boolean(lookalikeBrand(host));
     const urgencyLure = passwordPrompt && urgencyCopy && hasCredentialRisk;
 
+    // Sensitive payment & national-ID field checks (quiet on ordinary HTTPS checkouts).
+    const sensitiveCueRe = /\b(?:card\s*(?:number|no|#)|cvv|cvc|security\s*code|social\s*security|ssn|tax\s*id|routing\s*number|iban)\b/i;
+    const trustedProcessors = ["stripe.com", "paypal.com", "adyen.com", "braintreegateway.com", "squareup.com", "shopify.com", "razorpay.com"];
+    const sensitiveInputs = Array.from(document.querySelectorAll("input:enabled:not([type=hidden]):not([type=search]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])"))
+      .filter(f => {
+        if (!visible(f)) return false;
+        const ac = (f.getAttribute("autocomplete") || "").toLowerCase();
+        if (/\b(?:cc-number|cc-csc|cc-exp)\b/.test(ac)) return true;
+        const meta = [f.name, f.id, f.placeholder, f.getAttribute("aria-label")].filter(Boolean).join(" ");
+        return sensitiveCueRe.test(meta);
+      });
+    const isLocalHost = ["localhost", "127.0.0.1", "[::1]"].includes(host);
+    const paymentPageHttp = sensitiveInputs.length > 0 && !isLocalHost && location.protocol === "http:";
+    let paymentInUrl = false;
+    let paymentTargetHttp = false;
+    let paymentCrossSite = null;
+    const payForms = new Set(sensitiveInputs.map(f => f.form).filter(Boolean));
+    for (const form of payForms) {
+      const method = (form.method || "get").toLowerCase();
+      if (method === "dialog") continue;
+      if (method === "get" && (form.hasAttribute("method") || form.hasAttribute("action"))) paymentInUrl = true;
+      try {
+        const u = new URL(form.action || location.href);
+        if (!["http:", "https:"].includes(u.protocol)) continue;
+        if (unencrypted(u)) paymentTargetHttp = true;
+        const destSite = site(u.hostname);
+        if (destSite !== currentSite && !trustedProcessors.some(p => u.hostname === p || u.hostname.endsWith("." + p))) {
+          paymentCrossSite = destSite;
+        }
+      } catch { /* Ignore invalid form action. */ }
+    }
+    const cryptoDrainer = isCryptoDrainerLure(copy, host);
+
     return inspectAddress(location.href, {
       passwordPrompt,
+      paymentPageHttp,
+      paymentInUrl,
+      paymentTargetHttp,
+      paymentCrossSite,
+      cryptoDrainer,
       seedRequest: snippets.some(requestsRecoverySecret) &&
         Array.from(document.querySelectorAll("textarea:enabled,input:enabled:not([type=hidden])")).some(visible),
       commandPrompt: /verify|verification|captcha|human/i.test(copy) &&

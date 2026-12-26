@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.1.0-e5be5e?style=flat-square" alt="Version 2.1.0">
+  <img src="https://img.shields.io/badge/version-2.2.0-e5be5e?style=flat-square" alt="Version 2.2.0">
   <img src="https://img.shields.io/badge/manifest-v3-4ade9d?style=flat-square" alt="Manifest V3">
   <img src="https://img.shields.io/badge/browsers-Chrome%20%7C%20Edge%20%7C%20Firefox-9ea2ab?style=flat-square" alt="Chrome, Edge, and Firefox">
   <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License">
@@ -36,6 +36,7 @@
 - **Built-in pop-up blocking** — Uses Chrome `declarativeNetRequest` with HaGeZi's Pop-Up Ads list (71,429 domains) plus an optional AdGuard extra list (116 additional third-party destinations), independent toggles, and a per-tab temporary pause rule.
 - **Scareware overlay hider** — Detects floating fake virus / Windows Defender / device-locked support alerts and lets you hide and restore them cleanly.
 - **AMOLED dark &amp; light themes** — Follows your browser color scheme by default, with overrides for crisp white or true `#000000` AMOLED dark with brass accents.
+- **Payment, ID &amp; crypto-drainer checks** — Flags credit card, CVV, SSN, and bank-routing/IBAN forms using HTTP, GET, or untrusted cross-site targets (staying quiet on ordinary HTTPS checkouts) plus fake wallet-connect/airdrop drainer lures outside official wallet domains.
 - **Smart body-first link sampling &amp; meta-refresh guard** — Prioritizes `<main>` / `<article>` links (up to 512 anchors, 64 unique hosts) so nav menus never hide body threats, and flags automatic `<meta http-equiv="refresh">` bounces to look-alike, shortened, or risky download targets.
 - **Double-extension &amp; script download guard** — Pauses and warns on disguised downloads like `invoice.pdf.exe` and high-risk `.hta` / `.scr` / `.lnk` / `.vbs` / `.reg` files without interrupting ordinary `.exe`, `.pdf`, or `.zip` downloads.
 - **Urgency-credential lure check** — Flags urgent account-suspension/deletion phrasing combined with risky (cross-site, insecure, spoofed, or look-alike) sign-in forms.
@@ -52,10 +53,10 @@
 ## Installation
 
 ### From a Release Archive
-Download `Seryn-2.1.0.zip` (Chrome / Edge) or `Seryn-2.1.0-firefox.zip` (Firefox) from the [Releases](https://github.com/batsyyxx/seryn/releases) page:
+Download `Seryn-2.2.0.zip` (Chrome / Edge) or `Seryn-2.2.0-firefox.zip` (Firefox) from the [Releases](https://github.com/batsyyxx/seryn/releases) page:
 
 - **Chrome / Edge:** Extract the ZIP → open `chrome://extensions` (or `edge://extensions`) → enable **Developer mode** → **Load unpacked** → select the extracted folder.
-- **Firefox:** Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `Seryn-2.1.0-firefox.zip`.
+- **Firefox:** Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `Seryn-2.2.0-firefox.zip`.
 
 ### From Source
 ```bash

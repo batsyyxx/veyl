@@ -239,3 +239,13 @@ test("inspectMetaRefresh flags risky external redirects and ignores same-site re
   assert.equal(scanner.inspectMetaRefresh("2; url=https://bit.ly/abc123", "https://app.example/").level, 1);
   assert.equal(scanner.inspectMetaRefresh("0; url=https://normal-partner.example/", "https://app.example/"), null);
 });
+
+test("detects crypto-drainer lures while exempting official domains and warnings", () => {
+  assert.equal(scanner.isCryptoDrainerLure("Connect your MetaMask wallet now to claim your airdrop!", "fake-airdrop.example"), true);
+  assert.equal(scanner.isCryptoDrainerLure("Synchronize wallet via WalletConnect to avoid lock.", "rectify-dapp.example"), true);
+  assert.equal(scanner.isCryptoDrainerLure("Connect your wallet to claim rewards", "metamask.io"), false);
+  assert.equal(scanner.isCryptoDrainerLure("Never connect your MetaMask wallet to sites asking you to claim an airdrop.", "blog.example"), false);
+  assert.equal(scanner.inspectAddress("https://evil.example/", { cryptoDrainer: true }).level, 2);
+  assert.equal(scanner.inspectAddress("https://evil.example/", { paymentPageHttp: true }).level, 2);
+  assert.equal(scanner.inspectAddress("https://evil.example/", { paymentCrossSite: "collector.example" }).level, 1);
+});

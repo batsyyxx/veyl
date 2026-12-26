@@ -428,6 +428,21 @@ globalThis.inspectAddress = function (address, page) {
     if (page.insecureForm) {
       add("password-target-http", "Page", 2, "A password form is configured to send credentials over unencrypted HTTP.");
     }
+    if (page.paymentPageHttp) {
+      add("payment-page-http", "Page", 2, "This page asks for payment or identity details over unencrypted HTTP.");
+    }
+    if (page.paymentInUrl) {
+      add("payment-in-url", "Page", 2, "A payment or identity form uses GET and can expose sensitive values in the URL.");
+    }
+    if (page.paymentTargetHttp) {
+      add("payment-target-http", "Page", 2, "A payment or identity form submits sensitive details over unencrypted HTTP.");
+    }
+    if (page.paymentCrossSite) {
+      add("payment-cross-site", "Page", 1, "A payment or identity form submits to another site (" + page.paymentCrossSite + "). Verify the processor.");
+    }
+    if (page.cryptoDrainer) {
+      add("crypto-drainer-lure", "Page", 2, "Wallet-connect or airdrop-claim wording matches common crypto-drainer lures outside official wallet domains.");
+    }
     if (page.ipFormTarget) {
       add("ip-form-target", "Page", 2, "A credential form submits directly to a raw public IP address (" + page.ipFormTarget + ").");
     }
@@ -625,3 +640,24 @@ globalThis.inspectMetaRefresh = function (content, pageUrl) {
   }
   return null;
 };
+
+// Detect common crypto-drainer / fake airdrop wallet-connect lures outside official domains.
+(() => {
+  const officialCryptoHosts = [
+    "metamask.io", "phantom.app", "ledger.com", "trezor.io", "walletconnect.com",
+    "coinbase.com", "binance.com", "binance.us", "kraken.com", "uniswap.org",
+    "opensea.io", "trustwallet.com", "rainbow.me"
+  ];
+  const drainerActionRe = /\b(?:validate|synchronize|sync|rectify|restore|claim|verify)\s+(?:your\s+)?(?:wallet|airdrop|tokens?|allocation|rewards?)\b|\b(?:free|exclusive|urgent)\s+(?:crypto\s+)?airdrop\b/i;
+  const walletCueRe = /\b(?:metamask|phantom|ledger|trezor|walletconnect|trust\s*wallet|connect\s+(?:your\s+)?wallet|web3\s*wallet)\b/i;
+  const warningRe = /\b(?:never|do not|don['’]t|scam(?:mers?)?|phish(?:ing)?|beware|how to spot|avoid)\b[^.\n]{0,50}\b(?:validate|sync(?:hronize)?|rectify|claim|connect)\b/i;
+
+  globalThis.isCryptoDrainerLure = function (text, hostname) {
+    if (!text || typeof text !== "string") return false;
+    const host = (hostname || "").toLowerCase().replace(/\.$/, "");
+    if (officialCryptoHosts.some(d => host === d || host.endsWith("." + d))) return false;
+    if (!drainerActionRe.test(text) || !walletCueRe.test(text)) return false;
+    if (warningRe.test(text)) return false;
+    return true;
+  };
+})();

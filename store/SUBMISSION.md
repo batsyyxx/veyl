@@ -1,4 +1,4 @@
-# Seryn 2.1.0 — Multi-Browser Store Submission Pack
+# Seryn 2.2.0 — Multi-Browser Store Submission Pack
 
 **Recommended Store Listing Title:** `Seryn — Local Phishing & Link Guard` *(keeps toolbar icon crisp as `Seryn` while maximizing search discovery)*
 
@@ -6,9 +6,9 @@
 
 | Store | Fee | Package |
 | --- | --- | --- |
-| **Chrome Web Store** | \$5 one-time | `store/Seryn-2.1.0.zip` |
-| **Microsoft Edge Add-ons** | **\$0 free** | `store/Seryn-2.1.0.zip` (same MV3 package) |
-| **Firefox Add-ons (AMO)** | **\$0 free** | `store/Seryn-2.1.0-firefox.zip` (`background.scripts` + `gecko` settings) |
+| **Chrome Web Store** | \$5 one-time | `store/Seryn-2.2.0.zip` |
+| **Microsoft Edge Add-ons** | **\$0 free** | `store/Seryn-2.2.0.zip` (same MV3 package) |
+| **Firefox Add-ons (AMO)** | **\$0 free** | `store/Seryn-2.2.0-firefox.zip` (`background.scripts` + `gecko` settings) |
 
 Build both locally with:
 ```bash
@@ -76,4 +76,4 @@ Seryn helps you decide whether to trust an unfamiliar website before entering pa
 - [x] Dedicated anonymous GitHub Issues support URL (`https://github.com/batsyyxx/seryn/issues`).
 - [ ] Declare **Non-Trader** (free, open-source, no monetization) on each store dashboard.
 - [ ] Use a separate non-personal publisher contact email if you want to keep your personal Gmail off store listings.
-- [ ] Upload `store/Seryn-2.1.0.zip` (Chrome / Edge) or `store/Seryn-2.1.0-firefox.zip` (Firefox) and the assets above.
+- [ ] Upload `store/Seryn-2.2.0.zip` (Chrome / Edge) or `store/Seryn-2.2.0-firefox.zip` (Firefox) and the assets above.

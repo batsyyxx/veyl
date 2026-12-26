@@ -215,6 +215,37 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as tmp, sync_playwright() as
         expect(ui.locator("#verdict")).to_have_text("High risk", timeout=5000)
         assert any(f["id"] == "meta-refresh-risk" for f in ui.evaluate(scan)["findings"])
 
-        print("Passed: all Seryn 2.1 regression checks including body-first link sampling & meta-refresh guard.")
+        # 15. Payment field checks: normal HTTPS checkout stays clear; GET card form is High risk
+        site.route("https://safe-pay.example/**", lambda r: r.fulfill(
+            content_type="text/html",
+            body="<h1>Checkout</h1><form method=post><input autocomplete='cc-number' placeholder='Card number'><input autocomplete='cc-csc' placeholder='CVV'></form>"
+        ))
+        site.goto("https://safe-pay.example/")
+        site.bring_to_front()
+        ui.goto(worker.url.replace("background.js", "popup.html"))
+        expect(ui.locator("#verdict")).to_have_text("No warning signs", timeout=5000)
+
+        site.route("https://bad-pay.example/**", lambda r: r.fulfill(
+            content_type="text/html",
+            body="<h1>Billing</h1><form method=get action='/save'><input name='card' placeholder='Card number'></form>"
+        ))
+        site.goto("https://bad-pay.example/")
+        site.bring_to_front()
+        ui.goto(worker.url.replace("background.js", "popup.html"))
+        expect(ui.locator("#verdict")).to_have_text("High risk", timeout=5000)
+        assert any(f["id"] == "payment-in-url" for f in ui.evaluate(scan)["findings"])
+
+        # 16. Crypto-drainer lure caught outside official wallet hosts
+        site.route("https://airdrop-scam.example/**", lambda r: r.fulfill(
+            content_type="text/html",
+            body="<h1>Free Crypto Airdrop</h1><p>Connect your MetaMask wallet now to claim your airdrop rewards.</p><button>Connect Wallet</button>"
+        ))
+        site.goto("https://airdrop-scam.example/")
+        site.bring_to_front()
+        ui.goto(worker.url.replace("background.js", "popup.html"))
+        expect(ui.locator("#verdict")).to_have_text("High risk", timeout=5000)
+        assert any(f["id"] == "crypto-drainer-lure" for f in ui.evaluate(scan)["findings"])
+
+        print("Passed: all Seryn 2.2 regression checks including payment forms & crypto-drainer lures.")
     finally:
         ctx.close()
