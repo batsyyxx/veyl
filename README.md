@@ -105,9 +105,10 @@ python tests/browser_brand_links.py <chromium>
 python tests/browser_scan_footer.py <chromium>
 python tests/browser_seryn_extras.py <chromium> store/Seryn-2.3.0.zip
 python tests/release_benchmark.py <chromium> store/Seryn-2.3.0.zip
+python tests/evaluate_metrics.py <chromium> store/Seryn-2.3.0.zip --output tests/evaluation-results.json
 ```
 
-See [tests/EVALUATION.md](tests/EVALUATION.md) for measured detection limits and methodology.
+See [tests/EVALUATION.md](tests/EVALUATION.md) for measured Precision / Recall / F1 across controlled fixtures, real-world domain corpora, live benign sites, and historical independent datasets.
 
 ### Updating Blocklists
 

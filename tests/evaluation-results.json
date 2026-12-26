@@ -1,0 +1,180 @@
+{
+  "package": "Seryn-2.3.0.zip",
+  "package_sha256": "aa1175851d7356c49c142d3d1a65754473e9007ddaec98bc107848b2bfd0b7c4",
+  "controlled": {
+    "total": 61,
+    "exactMatches": 61,
+    "disagreements": [],
+    "anyWarning": {
+      "tp": 33,
+      "fp": 0,
+      "tn": 28,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "f1": 1.0
+    },
+    "highRisk": {
+      "tp": 26,
+      "fp": 0,
+      "tn": 35,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "f1": 1.0
+    }
+  },
+  "domains": {
+    "bloomBytes": 25772,
+    "fakeCount": 10699,
+    "fakeHit": 10699,
+    "fakeMiss": 0,
+    "popupTotal": 71429,
+    "popupNonFakeCount": 71420,
+    "popupBloomFp": 72,
+    "popupConfirmedFp": 0,
+    "popupLookalikeCount": 21,
+    "popupLookalikeSample": [
+      {
+        "host": "faceb00k.com.vn",
+        "kind": "confusable",
+        "target": "facebook.com"
+      },
+      {
+        "host": "0facebook.com",
+        "kind": "typosquat",
+        "target": "facebook.com"
+      },
+      {
+        "host": "0youtube.com",
+        "kind": "typosquat",
+        "target": "youtube.com"
+      },
+      {
+        "host": "b9inance.com",
+        "kind": "typosquat",
+        "target": "binance.com"
+      },
+      {
+        "host": "b9nance.com",
+        "kind": "typosquat",
+        "target": "binance.com"
+      },
+      {
+        "host": "banmofamerica.com",
+        "kind": "typosquat",
+        "target": "bankofamerica.com"
+      },
+      {
+        "host": "facebooc.jp",
+        "kind": "typosquat",
+        "target": "facebook.com"
+      },
+      {
+        "host": "faecbook.vn",
+        "kind": "typosquat",
+        "target": "facebook.com"
+      },
+      {
+        "host": "fecebook.com",
+        "kind": "typosquat",
+        "target": "facebook.com"
+      },
+      {
+        "host": "girhub.com",
+        "kind": "typosquat",
+        "target": "github.com"
+      },
+      {
+        "host": "gogle.net",
+        "kind": "typosquat",
+        "target": "google.com"
+      },
+      {
+        "host": "googles.video",
+        "kind": "typosquat",
+        "target": "google.com"
+      },
+      {
+        "host": "microsoft-update.support",
+        "kind": "brand-lure",
+        "target": "microsoft.com"
+      },
+      {
+        "host": "stopify.co",
+        "kind": "typosquat",
+        "target": "shopify.com"
+      },
+      {
+        "host": "telegramm.site",
+        "kind": "typosquat",
+        "target": "telegram.org"
+      },
+      {
+        "host": "uoutube.com",
+        "kind": "typosquat",
+        "target": "youtube.com"
+      },
+      {
+        "host": "yautube.com",
+        "kind": "typosquat",
+        "target": "youtube.com"
+      },
+      {
+        "host": "yourube.com",
+        "kind": "typosquat",
+        "target": "youtube.com"
+      },
+      {
+        "host": "youtuba.com",
+        "kind": "typosquat",
+        "target": "youtube.com"
+      },
+      {
+        "host": "youtunbe.com",
+        "kind": "typosquat",
+        "target": "youtube.com"
+      },
+      {
+        "host": "youutube.com",
+        "kind": "typosquat",
+        "target": "youtube.com"
+      }
+    ],
+    "popupEmbeddedCount": 0,
+    "popupEmbeddedSample": [],
+    "legitCount": 6,
+    "legitFlagged": []
+  },
+  "archivedPhreshPhishFresh": {
+    "sourceVersion": "3.13.0",
+    "cohort": "fresh",
+    "n": 64,
+    "anyWarning": {
+      "tp": 3,
+      "fp": 3,
+      "tn": 29,
+      "fn": 29,
+      "precision": 0.5,
+      "recall": 0.0938,
+      "specificity": 0.9062,
+      "fpr": 0.0938,
+      "f1": 0.1579
+    },
+    "highRisk": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 32,
+      "fn": 32,
+      "precision": null,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "f1": null
+    }
+  }
+}
